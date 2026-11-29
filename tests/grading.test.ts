@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gradeLocally, hasAnswer, normalizeText, parseNumber } from "../src/lib/grading";
+import { gradeLocally, hasAnswer, normalizeText, numberCandidates, parseNumber } from "../src/lib/grading";
 import type { Question } from "../src/types";
 
 function q(partial: Partial<Question>): Question {
@@ -38,6 +38,15 @@ describe("parseNumber", () => {
     ["1,2·10^3", 1200],
     ["4*10^-2", 0.04],
     ["3/4", 0.75],
+    [".5", 0.5],
+    ["€ 15.568,80", 15568.8],
+    ["EUR 15568,80", 15568.8],
+    ["€ -5", -5],
+    ["= 42", 42],
+    ["USD 1,234.50", 1234.5],
+    ["1.234.567", 1234567],
+    ["1,234,567", 1234567],
+    ["15'568.80", 15568.8],
   ])("liest %s als %d", (input, expected) => {
     expect(parseNumber(input)).toBeCloseTo(expected);
   });
@@ -46,6 +55,24 @@ describe("parseNumber", () => {
     expect(parseNumber("")).toBeNull();
     expect(parseNumber("abc")).toBeNull();
     expect(parseNumber("1/0")).toBeNull();
+  });
+});
+
+describe("numberCandidates", () => {
+  it("„15.568“: mit Tausenderpunkt oder als Dezimalzahl", () => {
+    expect(numberCandidates("15.568")).toEqual([15.568, 15568]);
+    expect(numberCandidates("15.568 €")).toEqual([15.568, 15568]);
+    expect(numberCandidates("-1.500")).toEqual([-1.5, -1500]);
+  });
+
+  it("eindeutige Eingaben: nur eine Lesart", () => {
+    expect(numberCandidates("0.125")).toEqual([0.125]);
+    expect(numberCandidates("15,568")).toEqual([15.568]);
+    expect(numberCandidates("15.568,80")).toEqual([15568.8]);
+    expect(numberCandidates("1.234.567")).toEqual([1234567]);
+    expect(numberCandidates("3.5")).toEqual([3.5]);
+    expect(numberCandidates("2.125e3")).toEqual([2125]);
+    expect(numberCandidates("abc")).toEqual([]);
   });
 });
 
@@ -70,6 +97,22 @@ describe("gradeLocally", () => {
     expect(gradeLocally(question, { number: "9,8" })?.verdict).toBe("correct");
     expect(gradeLocally(question, { number: "9,7" })?.verdict).toBe("wrong");
     expect(gradeLocally(question, { number: "x" })?.verdict).toBe("wrong");
+  });
+
+  it("erkennt dieselbe Zahl in jeder Schreibweise", () => {
+    const question = q({ type: "numeric", numericAnswer: 15568.8, numericTolerance: 0.05, unit: "EUR" });
+    for (const written of ["15568,8", "15568,80", "15.568,80", "15568.80", "15,568.80", "15 568,80", "15.568,80 €", "€ 15.568,80", "EUR 15568,80"]) {
+      expect(gradeLocally(question, { number: written })?.verdict, written).toBe("correct");
+    }
+    // Andere Zahl (300 € Anfuhr mitgerechnet) bleibt falsch
+    expect(gradeLocally(question, { number: "15868,80" })?.verdict).toBe("wrong");
+    expect(gradeLocally(question, { number: "15.868,80" })?.verdict).toBe("wrong");
+  });
+
+  it("Tausenderpunkt ohne Nachkommastellen", () => {
+    expect(gradeLocally(q({ type: "numeric", numericAnswer: 15568, numericTolerance: null }), { number: "15.568" })?.verdict).toBe("correct");
+    expect(gradeLocally(q({ type: "numeric", numericAnswer: 1.5, numericTolerance: null }), { number: "1.500" })?.verdict).toBe("correct");
+    expect(gradeLocally(q({ type: "numeric", numericAnswer: 15568, numericTolerance: null }), { number: "15.569" })?.verdict).toBe("wrong");
   });
 
   it("verlangt ohne Toleranz (fast) exakte Zahlen", () => {

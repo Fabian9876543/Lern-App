@@ -70,8 +70,10 @@ Beide Varianten entstehen aus demselben Code (`src/targets/artifact` bzw. `src/t
   jederzeit umbenennen.
 - Jede Datei bekommt eine Rolle: *Aufgaben*, *Lösungen*, *Aufgaben + Lösungen* oder *Lernmaterial / Referenz*
   (wird anhand des Dateinamens vorgeschlagen)
-- Aufgabenformate: Single Choice, Multiple Choice, Zahlenergebnis (mit Toleranz, Komma oder Punkt), Kurzantwort und
-  Freitext/Rechenweg
+- Aufgabenformate: Single Choice, Multiple Choice, Zahlenergebnis, Kurzantwort und Freitext/Rechenweg. Zahlen gelten
+  in jeder üblichen Schreibweise (mit Toleranz): Komma oder Punkt, mit oder ohne Tausenderpunkt oder Leerzeichen,
+  Einheit oder Währung davor oder dahinter – „15568,8“, „15.568,80 €“, „€ 15.568,80“ und „15.568,8“ sind dasselbe.
+  „15.568“ zählt als 15568 und als 15,568.
 - **Übungsmodus** mit sofortigem Feedback, Tipps und Musterlösung – oder **Prüfungsmodus** mit Auswertung am Ende
 - Auswahlfragen, Zahlen und exakte Kurzantworten wertet die App selbst aus; offene Antworten bewertet die KI anhand
   der Musterlösung (mit Teilpunkten). Du kannst jede Bewertung selbst korrigieren.

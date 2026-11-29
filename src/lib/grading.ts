@@ -31,9 +31,9 @@ export function gradeLocally(question: Question, response: AnswerResponse): Loca
     }
     case "numeric": {
       if (question.numericAnswer === null) return null;
-      const value = parseNumber(response.number ?? "");
-      if (value === null) return { score: 0, verdict: "wrong" };
-      return numericMatches(value, question.numericAnswer, question.numericTolerance)
+      const expected = question.numericAnswer;
+      const values = numberCandidates(response.number ?? "");
+      return values.some((v) => numericMatches(v, expected, question.numericTolerance))
         ? { score: points, verdict: "correct" }
         : { score: 0, verdict: "wrong" };
     }
@@ -73,11 +73,22 @@ export function numericMatches(value: number, expected: number, tolerance: numbe
   return Math.abs(value - expected) <= tol * (1 + 1e-9) + 1e-12;
 }
 
+/** Währung bzw. „=“ vor der Zahl: „€ 15.568,80“, „EUR 120“, „= 42“, „≈ 3,1“. */
+const PREFIX = /^(=|≈|~)?([-+]?)(?:€|\$|£|¥|EUR|USD|CHF|GBP)?(?=[-+]?[\d.,])/i;
+
+/** Eingabe ohne Leerzeichen, Präfix und Schweizer Tausender-Apostrophe („15'568.80“). */
+function cleanNumberInput(input: string): string {
+  let s = input.trim().replace(/\s+/g, "").replace(/−/g, "-");
+  const prefix = PREFIX.exec(s);
+  if (prefix) s = prefix[2] + s.slice(prefix[0].length);
+  return s.replace(/(\d)['’](?=\d{3}(?!\d))/g, "$1");
+}
+
 /**
- * Liest eine Zahl aus einer Eingabe wie „3,5“, „1.234,5 m“, „-2.5e3“ oder „1,2·10^3“.
+ * Liest eine Zahl aus einer Eingabe wie „3,5“, „1.234,5 m“, „€ 15.568,80“, „-2.5e3“ oder „1,2·10^3“.
  */
 export function parseNumber(input: string): number | null {
-  let s = input.trim().replace(/\s+/g, "").replace(/−/g, "-");
+  let s = cleanNumberInput(input);
   if (!s) return null;
   // Zehnerpotenzen: 1,2·10^3, 1.2*10^-3, 1,2×10^(3)
   const pow = /^([-+]?[\d.,]+)[·*×x]10\^\(?([-+]?\d+)\)?/.exec(s);
@@ -99,11 +110,27 @@ export function parseNumber(input: string): number | null {
     // Das zuletzt vorkommende Zeichen ist das Dezimaltrennzeichen.
     if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g, "").replace(",", ".");
     else s = s.replace(/,/g, "");
+  } else if (/^[-+]?\d{1,3}([.,])\d{3}(\1\d{3})+$/.test(s)) {
+    // Mehrere Tausendergruppen: „1.234.567“ bzw. „1,234,567“
+    s = s.replace(/[.,]/g, "");
   } else if (hasComma) {
     s = s.replace(",", ".");
   }
   const n = Number(s);
   return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Alle sinnvollen Lesarten einer Zahleneingabe. „15.568“ ist meist 15568 mit
+ * Tausenderpunkt, kann aber auch 15,568 heißen – beide gelten.
+ */
+export function numberCandidates(input: string): number[] {
+  const n = parseNumber(input);
+  if (n === null) return [];
+  const grouped = /^([-+]?[1-9]\d{0,2})\.(\d{3})(?![\d.,e])/i.exec(cleanNumberInput(input));
+  if (!grouped) return [n];
+  const thousands = Number(grouped[1] + grouped[2]);
+  return thousands === n ? [n] : [n, thousands];
 }
 
 export function normalizeText(s: string): string {
