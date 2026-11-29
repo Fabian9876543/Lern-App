@@ -1,6 +1,6 @@
 import platform from "@platform-impl";
 import { useState } from "react";
-import { formatDate } from "../lib/attempts";
+import { formatDate, isAnswered } from "../lib/attempts";
 import { newId } from "../lib/ids";
 import StudyCalendar from "../components/StudyCalendar";
 import { IS_ARTIFACT } from "../platform";
@@ -110,7 +110,8 @@ export default function HomePage() {
           <h2>Weitermachen</h2>
           {openAttempts.slice(0, 3).map((a) => {
             const test = testById.get(a.testId)!;
-            const answered = Object.keys(a.answers).length;
+            const byId = new Map(test.questions.map((q) => [q.id, q]));
+            const answered = a.questionIds.filter((id) => byId.has(id) && isAnswered(byId.get(id)!, a.answers[id])).length;
             return (
               <a key={a.id} className="card card-link row-between" href={`#/run/${a.id}`}>
                 <div>

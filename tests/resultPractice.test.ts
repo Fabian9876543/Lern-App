@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRenumbered, questionNumbers } from "../src/lib/attempts";
+import { isAnswered, isRenumbered, questionNumbers } from "../src/lib/attempts";
 import { mistakesOf, resultPracticePlan, suggestedCount, weakTopics } from "../src/lib/resultPractice";
 import type { Attempt, Test } from "../src/types";
 import { attempt, q, rec, test } from "./fixtures/result";
@@ -79,5 +79,19 @@ describe("Fragennummern", () => {
     expect(isRenumbered(test.questions, test)).toBe(false);
     expect(isRenumbered([test.questions[2], test.questions[4]], test)).toBe(true);
     expect(isRenumbered([...test.questions].reverse(), test)).toBe(true);
+  });
+});
+
+describe("Bearbeitet oder unbeantwortet", () => {
+  const free = q("f", "x", 2);
+  it("„Lösung zeigen“ zählt als bearbeitet, auch ohne Antwort", () => {
+    expect(isAnswered(free, rec("wrong", 0, 2, { response: {}, feedback: "Lösung angezeigt." }))).toBe(true);
+  });
+  it("eingegeben, aber nicht geprüft: bearbeitet", () => {
+    expect(isAnswered(free, { ...rec(null, 0, 2), checked: false })).toBe(true);
+  });
+  it("nichts eingegeben, nicht geprüft: unbeantwortet", () => {
+    expect(isAnswered(free, undefined)).toBe(false);
+    expect(isAnswered(free, { ...rec(null, 0, 2, { response: { text: "  " } }), checked: false })).toBe(false);
   });
 });

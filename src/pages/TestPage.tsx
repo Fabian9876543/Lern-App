@@ -10,7 +10,7 @@ import MaterialRow from "../components/MaterialRow";
 import NotesCallout from "../components/NotesCallout";
 import QuestionEditor from "../components/QuestionEditor";
 import QuestionMeta from "../components/QuestionMeta";
-import { formatDate, startAttempt, summarize } from "../lib/attempts";
+import { formatDate, isAnswered, startAttempt, summarize } from "../lib/attempts";
 import { newId } from "../lib/ids";
 import { solutionChanged } from "../lib/solutionCheck";
 import { splitTest } from "../lib/testParts";
@@ -164,7 +164,8 @@ export default function TestPage({ testId }: { testId: string }) {
         {inProgress && (
           <div className="callout row-between">
             <span>
-              Du hast einen begonnenen Durchlauf ({Object.keys(inProgress.answers).length}/
+              Du hast einen begonnenen Durchlauf (
+              {test.questions.filter((q) => inProgress.questionIds.includes(q.id) && isAnswered(q, inProgress.answers[q.id])).length}/
               {inProgress.questionIds.length} bearbeitet).
             </span>
             <a className="btn btn-primary btn-sm" href={`#/run/${inProgress.id}`}>

@@ -6,7 +6,7 @@ import Markdown from "../components/Markdown";
 import QuestionMeta from "../components/QuestionMeta";
 import SolutionCheck from "../components/SolutionCheck";
 import { confirmDialog } from "../components/Dialogs";
-import { attemptQuestions, evaluateAnswer, isRenumbered, questionNumbers, selfGrade } from "../lib/attempts";
+import { attemptQuestions, evaluateAnswer, isAnswered, isRenumbered, questionNumbers, selfGrade } from "../lib/attempts";
 import { onAttemptFinished } from "../lib/plans";
 import { mergeResponse, sameResponse } from "../lib/draftSync";
 import { hasAnswer } from "../lib/grading";
@@ -171,7 +171,7 @@ function Runner({ attempt, test }: { attempt: Attempt; test: Test }) {
   async function finish() {
     flushDraft();
     const fresh = getState().attempts.find((a) => a.id === attempt.id)!;
-    const unanswered = questions.filter((q) => !hasAnswer(q, fresh.answers[q.id]?.response)).length;
+    const unanswered = questions.filter((q) => !isAnswered(q, fresh.answers[q.id])).length;
     if (unanswered > 0) {
       const ok = await confirmDialog(
         unanswered === 1 ? "1 Frage ist noch unbeantwortet." : `${unanswered} Fragen sind noch unbeantwortet.`,
@@ -180,26 +180,9 @@ function Runner({ attempt, test }: { attempt: Attempt; test: Test }) {
       if (!ok) return;
     }
 
-    if (isExam) {
-      await gradeAll(fresh);
-    } else {
-      // Im Übungsmodus zählen nicht geprüfte Fragen als falsch.
-      const answers = { ...fresh.answers };
-      for (const q of questions) {
-        if (!answers[q.id]?.checked) {
-          answers[q.id] = {
-            response: answers[q.id]?.response ?? {},
-            checked: true,
-            score: 0,
-            maxScore: q.points,
-            verdict: "wrong",
-            gradedBy: "auto",
-            feedback: "Nicht bearbeitet.",
-          };
-        }
-      }
-      repo.updateAttempt(attempt.id, { answers });
-    }
+    // Was noch nicht geprüft ist, jetzt bewerten – im Übungsmodus z. B. Antworten, bei denen man mit
+    // „Nächste →“ weitergegangen ist. Leere Antworten zählen als falsch.
+    await gradeAll(fresh);
     repo.updateAttempt(attempt.id, { status: "finished", finishedAt: Date.now() });
     onAttemptFinished(attempt.id);
     navigate(`/result/${attempt.id}`, { replace: true });
@@ -247,7 +230,7 @@ function Runner({ attempt, test }: { attempt: Attempt; test: Test }) {
     );
   }
 
-  const answeredCount = questions.filter((q) => hasAnswer(q, attempt.answers[q.id]?.response)).length;
+  const answeredCount = questions.filter((q) => isAnswered(q, attempt.answers[q.id])).length;
   const isLast = index === questions.length - 1;
   const canCheck = hasAnswer(question, draft);
 

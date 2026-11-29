@@ -63,6 +63,14 @@ export async function evaluateAnswer(
   return { ...base, score: ai.score, verdict: ai.verdict, feedback: ai.feedback, gradedBy: "ai" };
 }
 
+/**
+ * Bearbeitet: eine Antwort ist eingegeben oder die Frage ist schon geprüft –
+ * auch per „Lösung zeigen“ (dann ohne Antwort, aber als falsch gewertet).
+ */
+export function isAnswered(question: Question, record: AnswerRecord | undefined): boolean {
+  return !!record?.checked || hasAnswer(question, record?.response);
+}
+
 export function selfGrade(record: AnswerRecord, verdict: "correct" | "partial" | "wrong"): AnswerRecord {
   const score = verdict === "correct" ? record.maxScore : verdict === "partial" ? record.maxScore / 2 : 0;
   return { ...record, checked: true, verdict, score, gradedBy: "self" };
