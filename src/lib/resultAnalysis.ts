@@ -2,7 +2,7 @@ import platform from "@platform-impl";
 import { TYPE_LABELS } from "../ai/prompts";
 import { getState, repo } from "../store/store";
 import type { AnswerRecord, Attempt, ExamAnalysis, Question, Test } from "../types";
-import { attemptQuestions, summarize } from "./attempts";
+import { attemptQuestions, questionNumbers, summarize } from "./attempts";
 import { runJob, toExamAnalysis } from "./examAnalysis";
 import { newId } from "./ids";
 import { answerText, clip, correctText, points } from "./resultPractice";
@@ -23,10 +23,10 @@ function optionsText(q: Question): string {
   return `Antwortmöglichkeiten: ${q.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${clip(o, 120)}`).join("; ")}`;
 }
 
-function questionBlock(q: Question, index: number, rec: AnswerRecord | undefined, scale: number): string {
+function questionBlock(q: Question, number: number, rec: AnswerRecord | undefined, scale: number): string {
   const n = (max: number) => Math.max(60, Math.round(max * scale));
   const score = rec?.checked && rec.verdict ? rec.score : 0;
-  const head = `Frage ${index + 1} – Thema: ${q.topic} – ${TYPE_LABELS[q.type]} – ${points(q.points)} ${q.points === 1 ? "Punkt" : "Punkte"}${q.source ? ` – Quelle: ${q.source}` : ""}`;
+  const head = `Frage ${number} – Thema: ${q.topic} – ${TYPE_LABELS[q.type]} – ${points(q.points)} ${q.points === 1 ? "Punkt" : "Punkte"}${q.source ? ` – Quelle: ${q.source}` : ""}`;
   if (rec?.verdict === "correct") {
     return `${head}\nrichtig (${points(score)} von ${points(q.points)}): ${clip(q.prompt, n(160))}`;
   }
@@ -49,12 +49,14 @@ function questionBlock(q: Question, index: number, rec: AnswerRecord | undefined
 export function resultTranscript(attempt: Attempt, test: Test): string {
   const questions = attemptQuestions(attempt, test);
   const s = summarize(attempt, test);
+  // Nummern wie im Test, damit „Frage 13“ in der Auswertung zur Testseite passt
+  const numbers = questionNumbers(test);
   const head = [
     `Test „${test.title}“ (${attempt.mode === "exam" ? "Prüfungsmodus" : "Übungsmodus"})`,
     `Ergebnis: ${points(s.score)} von ${points(s.max)} Punkten (${s.percent} %) – ${s.correct} richtig, ${s.partial} teilweise, ${s.wrong} falsch${s.open ? `, ${s.open} offen oder unbeantwortet` : ""}`,
   ].join("\n");
   for (const scale of [1, 0.6, 0.35, 0.2]) {
-    const text = [head, ...questions.map((q, i) => questionBlock(q, i, attempt.answers[q.id], scale))].join("\n\n");
+    const text = [head, ...questions.map((q) => questionBlock(q, numbers.get(q.id) ?? 0, attempt.answers[q.id], scale))].join("\n\n");
     if (text.length <= MAX_TRANSCRIPT || scale === 0.2) return text;
   }
   return head;

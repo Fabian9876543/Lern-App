@@ -96,7 +96,9 @@ Beide Varianten entstehen aus demselben Code (`src/targets/artifact` bzw. `src/t
   nächsten weiter. Bricht eine Antwort doch mittendrin ab, bleiben alle fertigen Aufgaben erhalten. Wird der Test
   größer, als ein Eintrag im claude.ai-Speicher sein darf, wird er in gleich große Tests „(Teil 1 von N)“ aufgeteilt.
 - Formeln werden mit LaTeX/KaTeX schön dargestellt
-- Ergebnisse mit Auswertung nach Thema, Verlauf pro Test und **„Fehler wiederholen“** (dieselben Fragen noch einmal)
+- Ergebnisse mit Auswertung nach Thema, Verlauf pro Test und **„Fehler wiederholen“** (dieselben Fragen noch einmal, in
+  der Reihenfolge des Tests). Jede Frage behält dabei ihre Nummer aus dem Test („Frage 13 · 1 von 4“) – im Durchlauf,
+  im Ergebnis und in der Auswertung von Claude; genauso bei gemischter Reihenfolge.
 - **Gezielt weiterüben nach einem Test:** Im Ergebnis „✨ Neuen Test zu meinen Fehlern erstellen“ – Claude erstellt
   einen neuen Test mit neuen Aufgaben (andere Zahlen und Fragestellungen) zu genau dem, was nicht saß: Themen nach
   verlorenen Punkten, die einzelnen Fehler mit deiner Antwort, der richtigen Lösung und der Rückmeldung, aus demselben

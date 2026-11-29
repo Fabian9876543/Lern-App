@@ -68,6 +68,16 @@ export function selfGrade(record: AnswerRecord, verdict: "correct" | "partial" |
   return { ...record, checked: true, verdict, score, gradedBy: "self" };
 }
 
+/** Nummer jeder Frage im Test (wie auf der Testseite) – bleibt bei „Fehler wiederholen“ und gemischter Reihenfolge. */
+export function questionNumbers(test: Test): Map<string, number> {
+  return new Map(test.questions.map((q, i) => [q.id, i + 1]));
+}
+
+/** Läuft der Durchlauf in einer anderen Reihenfolge oder nur über einen Teil der Fragen? */
+export function isRenumbered(questions: Question[], test: Test): boolean {
+  return questions.length !== test.questions.length || questions.some((q, i) => test.questions[i]?.id !== q.id);
+}
+
 export function attemptQuestions(attempt: Attempt, test: Test): Question[] {
   const byId = new Map(test.questions.map((q) => [q.id, q]));
   return attempt.questionIds.map((id) => byId.get(id)).filter((q): q is Question => !!q);

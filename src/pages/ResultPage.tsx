@@ -5,7 +5,7 @@ import Feedback, { formatPoints } from "../components/Feedback";
 import Markdown from "../components/Markdown";
 import QuestionMeta from "../components/QuestionMeta";
 import SolutionCheck from "../components/SolutionCheck";
-import { attemptQuestions, formatDate, formatDuration, selfGrade, startAttempt, summarize } from "../lib/attempts";
+import { attemptQuestions, formatDate, formatDuration, questionNumbers, selfGrade, startAttempt, summarize } from "../lib/attempts";
 import { PRIORITY_LABELS, cancelExamJob, clearExamJob, useExamJob } from "../lib/examAnalysis";
 import { resultAnalysisKey, resultAnalysisOf, startResultAnalysis } from "../lib/resultAnalysis";
 import {
@@ -37,6 +37,7 @@ export default function ResultPage({ attemptId }: { attemptId: string }) {
   const questions = attemptQuestions(attempt, test);
   const summary = summarize(attempt, test);
   const toRepeat = questions.filter((q) => attempt.answers[q.id]?.verdict !== "correct");
+  const numbers = questionNumbers(test);
 
   function onSelfGrade(q: Question, v: Verdict) {
     const rec: AnswerRecord = attempt!.answers[q.id] ?? {
@@ -50,10 +51,12 @@ export default function ResultPage({ attemptId }: { attemptId: string }) {
   }
 
   function repeat(ids?: string[]) {
+    // In der Reihenfolge des Tests – die Fragen behalten ihre Nummern.
+    const ordered = ids && test!.questions.map((q) => q.id).filter((id) => ids.includes(id));
     const id = startAttempt(test!, {
       mode: attempt!.mode,
-      questionIds: ids,
-      shuffle: !!ids,
+      questionIds: ordered,
+      shuffle: false,
       label: ids ? "Fehler wiederholen" : undefined,
     });
     navigate(`/run/${id}`);
@@ -161,10 +164,10 @@ export default function ResultPage({ attemptId }: { attemptId: string }) {
 
       <section className="stack-sm">
         <h2>Alle Fragen im Detail</h2>
-        {questions.map((q, i) => (
+        {questions.map((q) => (
           <ReviewItem
             key={q.id}
-            index={i}
+            number={numbers.get(q.id) ?? 0}
             question={q}
             record={attempt.answers[q.id]}
             testId={test.id}
@@ -179,14 +182,15 @@ export default function ResultPage({ attemptId }: { attemptId: string }) {
 
 /** Eine Frage im Ergebnis. Nicht ganz richtige sind anfangs aufgeklappt – und bleiben es, wenn sie neu bewertet werden. */
 function ReviewItem({
-  index,
+  number,
   question: q,
   record: rec,
   testId,
   attemptId,
   onSelfGrade,
 }: {
-  index: number;
+  /** Nummer der Frage im Test */
+  number: number;
   question: Question;
   record?: AnswerRecord;
   testId: string;
@@ -198,7 +202,7 @@ function ReviewItem({
   return (
     <details className={`card review-item review-${verdict ?? "open"}`} open={initiallyOpen}>
       <summary>
-        <span className="q-number">{index + 1}</span>
+        <span className="q-number">{number}</span>
         <span className="q-summary">
           {verdict === "correct" ? "✓" : verdict === "partial" ? "½" : verdict === "wrong" ? "✗" : "?"} {q.topic}
         </span>

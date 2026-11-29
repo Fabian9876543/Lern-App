@@ -6,7 +6,7 @@ import Markdown from "../components/Markdown";
 import QuestionMeta from "../components/QuestionMeta";
 import SolutionCheck from "../components/SolutionCheck";
 import { confirmDialog } from "../components/Dialogs";
-import { attemptQuestions, evaluateAnswer, selfGrade } from "../lib/attempts";
+import { attemptQuestions, evaluateAnswer, isRenumbered, questionNumbers, selfGrade } from "../lib/attempts";
 import { onAttemptFinished } from "../lib/plans";
 import { mergeResponse, sameResponse } from "../lib/draftSync";
 import { hasAnswer } from "../lib/grading";
@@ -38,6 +38,10 @@ export default function RunPage({ attemptId }: { attemptId: string }) {
 
 function Runner({ attempt, test }: { attempt: Attempt; test: Test }) {
   const questions = attemptQuestions(attempt, test);
+  // Fragen behalten ihre Nummer aus dem Test – auch bei „Fehler wiederholen“ oder gemischter Reihenfolge.
+  const numbers = questionNumbers(test);
+  const numberOf = (id: string) => numbers.get(id) ?? 0;
+  const renumbered = isRenumbered(questions, test);
   const index = Math.min(attempt.currentIndex, Math.max(0, questions.length - 1));
   const question = questions[index];
   const record = question ? attempt.answers[question.id] : undefined;
@@ -268,10 +272,10 @@ function Runner({ attempt, test }: { attempt: Attempt; test: Test }) {
                 key={q.id}
                 className={`q-dot ${state} ${i === index ? "current" : ""}`}
                 onClick={() => goTo(i)}
-                aria-label={`Frage ${i + 1}`}
+                aria-label={`Frage ${numberOf(q.id)}`}
                 aria-current={i === index}
               >
-                {i + 1}
+                {numberOf(q.id)}
               </button>
             );
           })}
@@ -281,7 +285,10 @@ function Runner({ attempt, test }: { attempt: Attempt; test: Test }) {
       <article className="card question-card stack-sm" key={question.id}>
         <div className="row-between">
           <h2 className="q-title">
-            Frage {index + 1} <span className="muted">/ {questions.length}</span>
+            Frage {numberOf(question.id)}{" "}
+            <span className="muted">
+              {renumbered ? `· ${index + 1} von ${questions.length}` : `/ ${questions.length}`}
+            </span>
           </h2>
         </div>
         <QuestionMeta question={question} />

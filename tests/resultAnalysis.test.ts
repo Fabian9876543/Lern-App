@@ -44,6 +44,14 @@ describe("Testergebnis von Claude auswerten lassen", () => {
     expect(text).toContain("Antwort: keine Antwort\nRichtige Lösung: Lösung 5\nBewertung: nicht beantwortet – 0 von 3 Punkten");
   });
 
+  it("„Fehler wiederholen“: Fragen behalten ihre Nummer aus dem Test", () => {
+    const repeat = { ...attempt, id: "a2", questionIds: ["3", "5"], answers: { "3": rec("wrong", 0, 5), "5": rec("wrong", 0, 3) } } as Attempt;
+    const text = resultTranscript(repeat, test);
+    expect(text).toContain("Frage 3 – Thema: Bestellmenge");
+    expect(text).toContain("Frage 5 – Thema: Kaufvertrag");
+    expect(text).not.toContain("Frage 1 –");
+  });
+
   it("richtige Fragen nur kurz", () => {
     expect(text).toContain("Frage 2 – Thema: Zuschlagskalkulation – Freitext / Rechenweg – 4 Punkte\nrichtig (4 von 4): Aufgabe 2");
     expect(text).not.toContain("Richtige Lösung: Lösung 2");

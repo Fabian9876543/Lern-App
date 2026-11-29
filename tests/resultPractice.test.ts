@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isRenumbered, questionNumbers } from "../src/lib/attempts";
 import { mistakesOf, resultPracticePlan, suggestedCount, weakTopics } from "../src/lib/resultPractice";
 import type { Attempt, Test } from "../src/types";
 import { attempt, q, rec, test } from "./fixtures/result";
@@ -65,5 +66,18 @@ describe("Neuer Test zu den Fehlern", () => {
     const { settings } = resultPracticePlan(a, many, 20);
     expect(settings.focus).toContain("… und 10 weitere");
     expect(settings.focus.length).toBeLessThan(9000);
+  });
+});
+
+describe("Fragennummern", () => {
+  it("Nummer wie im Test, auch in anderer Reihenfolge", () => {
+    const numbers = questionNumbers(test);
+    expect(["4", "1", "5"].map((id) => numbers.get(id))).toEqual([4, 1, 5]);
+  });
+
+  it("erkennt Teilmengen und andere Reihenfolgen", () => {
+    expect(isRenumbered(test.questions, test)).toBe(false);
+    expect(isRenumbered([test.questions[2], test.questions[4]], test)).toBe(true);
+    expect(isRenumbered([...test.questions].reverse(), test)).toBe(true);
   });
 });
