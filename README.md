@@ -75,6 +75,8 @@ Beide Varianten entstehen aus demselben Code (`src/targets/artifact` bzw. `src/t
   Einheit oder Währung davor oder dahinter – „15568,8“, „15.568,80 €“, „€ 15.568,80“ und „15.568,8“ sind dasselbe.
   „15.568“ zählt als 15568 und als 15,568.
 - **Übungsmodus** mit sofortigem Feedback, Tipps und Musterlösung – oder **Prüfungsmodus** mit Auswertung am Ende
+- Zwischen den Fragen wechseln: unten mit „← Vorherige“ und „Nächste →“ (im Übungsmodus auch ungeprüft – die Eingabe
+  bleibt gespeichert, die Frage offen) oder oben über die Fragennummern
 - Auswahlfragen, Zahlen und exakte Kurzantworten wertet die App selbst aus; offene Antworten bewertet die KI anhand
   der Musterlösung (mit Teilpunkten). Du kannst jede Bewertung selbst korrigieren.
 - Handschriftliche Lösung? Einfach ein Foto an die Antwort hängen – die KI bewertet das Foto.

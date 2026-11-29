@@ -1120,6 +1120,10 @@ p {
   font-size: 0.95rem;
 }
 
+.run-nav {
+  display: flex;
+  gap: 0.4rem;
+}
 .run-actions {
   display: flex;
   justify-content: space-between;
@@ -1422,6 +1426,19 @@ details.solution-box[open] > summary {
   }
   .run-actions .btn {
     padding: 0.6rem 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Schmal: nur Pfeile und „Lösung“, damit alle Knöpfe in eine Zeile passen */
+  .run-actions .wide-only {
+    display: none;
+  }
+  .run-actions {
+    gap: 0.4rem;
+  }
+  .run-actions .btn {
+    padding-inline: 0.7rem;
   }
 }
 

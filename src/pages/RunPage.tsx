@@ -316,14 +316,29 @@ function Runner({ attempt, test }: { attempt: Attempt; test: Test }) {
       </article>
 
       <div className="run-actions">
-        <button className="btn btn-ghost" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label="Vorherige Frage">
-          ← Vorherige
-        </button>
+        <div className="run-nav">
+          <button className="btn btn-ghost" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label="Vorherige Frage">
+            ← <span className="wide-only">Vorherige</span>
+          </button>
+          {/* Im Übungsmodus heißt „Weiter“ erst nach dem Prüfen so – vorher geht es hiermit ungeprüft zur nächsten Frage. */}
+          {!isExam && !locked && !isLast && (
+            <button
+              className="btn btn-ghost"
+              onClick={() => goTo(index + 1)}
+              aria-label="Nächste Frage"
+              title="Zur nächsten Frage – deine Eingabe bleibt gespeichert"
+            >
+              <span className="wide-only">Nächste</span> →
+            </button>
+          )}
+        </div>
         <div className="row-wrap">
           {!isExam && !locked && (
             <>
-              <button className="btn btn-ghost" onClick={() => check(true)} disabled={checking}>
-                Lösung zeigen
+              <button className="btn btn-ghost" onClick={() => check(true)} disabled={checking} aria-label="Lösung zeigen">
+                <span>
+                  Lösung<span className="wide-only"> zeigen</span>
+                </span>
               </button>
               <button className="btn btn-primary" onClick={() => check()} disabled={!canCheck || checking}>
                 {checking ? "Wird geprüft …" : "Antwort prüfen"}
